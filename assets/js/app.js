@@ -30,7 +30,7 @@ function toast(message) {
 function updateSummary() {
   const n = state.selected.size;
   elements.summary.textContent = n === 0
-    ? "Sélectionne les sources à interroger ci-dessous."
+    ? "Saisis une recherche, puis choisis une catégorie pour ouvrir ses sources."
     : `${n} source${n > 1 ? "s" : ""} sélectionnée${n > 1 ? "s" : ""}.`;
   $("#openSelectedButton").textContent = n ? `Ouvrir les ${n} sources sélectionnées` : "Ouvrir les sources sélectionnées";
   $("#openSelectedButton").disabled = n === 0;
@@ -46,6 +46,9 @@ function renderTabs() {
     button.addEventListener("click", () => {
       state.activeCategory = button.dataset.category;
       render();
+      if (elements.query.value.trim() && state.activeCategory !== "all") {
+        submitSearch(visibleSources().filter(source => source.enabled !== false));
+      }
     });
   });
 }
@@ -126,7 +129,13 @@ function openManager() {
 
 $("#searchForm").addEventListener("submit", event => {
   event.preventDefault();
-  submitSearch(selectedSources());
+  if (state.selected.size) submitSearch(selectedSources());
+  else if (state.activeCategory !== "all") {
+    submitSearch(visibleSources().filter(source => source.enabled !== false));
+  } else {
+    elements.tabs.querySelector('[data-category]:not([data-category="all"])')?.focus();
+    toast("Choisis une catégorie pour lancer la recherche.");
+  }
 });
 $("#openSelectedButton").addEventListener("click", () => submitSearch(selectedSources()));
 $("#openCategoryButton").addEventListener("click", () => {
