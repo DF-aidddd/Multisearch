@@ -92,50 +92,28 @@
       "id": "books",
       "name": "Livres & articles",
       "icon": "▤",
-      "description": "Bibliothèques et moteurs documentaires. Disponibilité et légalité variables selon les sites et les contenus.",
+      "description": "Catalogues de livres et archives scientifiques.",
       "sources": [
         {
-          "id": "z-lib-sk",
-          "name": "Z-Library (.sk)",
-          "url": "https://z-lib.sk/",
-          "kind": "homepage",
+          "id": "open-library",
+          "name": "Open Library",
+          "url": "https://openlibrary.org/search?q={query}",
+          "kind": "search",
           "enabled": true
         },
         {
-          "id": "z-library-im",
-          "name": "Z-Library (.im)",
-          "url": "https://z-library.im/",
-          "kind": "homepage",
+          "id": "hal",
+          "name": "HAL",
+          "url": "https://hal.science/search/index/?q={query}",
+          "kind": "search",
           "enabled": true
         },
         {
-          "id": "z-library-sk",
-          "name": "Z-Library (.sk)",
-          "url": "https://z-library.sk/",
-          "kind": "homepage",
+          "id": "europe-pmc",
+          "name": "Europe PMC",
+          "url": "https://europepmc.org/search?query={query}",
+          "kind": "search",
           "enabled": true
-        },
-        {
-          "id": "z-lib-fm",
-          "name": "Z-Library (.fm)",
-          "url": "https://z-lib.fm/",
-          "kind": "homepage",
-          "enabled": true
-        },
-        {
-          "id": "sci-hub",
-          "name": "Sci-Hub",
-          "url": "https://sci-hub.red/",
-          "kind": "homepage",
-          "enabled": true
-        },
-        {
-          "id": "annas-archive",
-          "name": "Anna’s Archive (.gl)",
-          "url": "https://annas-archive.gl/",
-          "kind": "homepage",
-          "enabled": false,
-          "note": "Source conservée à titre de référence ; service signalé comme indisponible fin 2026. Vérifie son état avant utilisation."
         }
       ]
     }
