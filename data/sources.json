@@ -38,8 +38,8 @@
         {
           "id": "the-pirate-bay",
           "name": "The Pirate Bay",
-          "url": "https://thepiratebay.org/index.html",
-          "kind": "homepage",
+          "url": "https://thepiratebay.org/search.php?q={query}",
+          "kind": "search",
           "enabled": true
         }
       ]
