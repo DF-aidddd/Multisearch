@@ -1,0 +1,143 @@
+{
+  "categories": [
+    {
+      "id": "code",
+      "name": "Code",
+      "icon": "⌘",
+      "description": "Dépôts, bibliothèques et projets open source.",
+      "sources": [
+        {
+          "id": "github",
+          "name": "GitHub",
+          "url": "https://github.com/search?q={query}&type=repositories",
+          "kind": "search",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "streaming",
+      "name": "Streaming",
+      "icon": "▶",
+      "description": "Catalogues et moteurs vidéo. Vérifie les conditions d’accès et les droits applicables.",
+      "sources": [
+        {
+          "id": "movix",
+          "name": "Movix.cash",
+          "url": "https://movix.cash/search?q={query}",
+          "kind": "search",
+          "enabled": true
+        },
+        {
+          "id": "french-stream",
+          "name": "French-stream",
+          "url": "https://french-stream.net/?search={query}",
+          "kind": "search",
+          "enabled": true
+        },
+        {
+          "id": "the-pirate-bay",
+          "name": "The Pirate Bay",
+          "url": "https://thepiratebay.org/index.html",
+          "kind": "homepage",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "games",
+      "name": "Games",
+      "icon": "🎮",
+      "description": "Catalogues de jeux et pages de recherche.",
+      "sources": [
+        {
+          "id": "steamunlocked",
+          "name": "SteamUnlocked",
+          "url": "https://steamunlocked.org/?s={query}",
+          "kind": "search",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "ai",
+      "name": "IA",
+      "icon": "✳",
+      "description": "Modèles, datasets et outils d’intelligence artificielle.",
+      "sources": [
+        {
+          "id": "hugging-face",
+          "name": "Hugging Face",
+          "url": "https://huggingface.co/search/full-text?q={query}",
+          "kind": "search",
+          "enabled": true
+        },
+        {
+          "id": "modelscope",
+          "name": "ModelScope",
+          "url": "https://www.modelscope.cn/models?name={query}&page=1&tabKey=task",
+          "kind": "search",
+          "enabled": true
+        },
+        {
+          "id": "modelvault",
+          "name": "ModelVault",
+          "url": "https://model.tyfsadik.org/explore?src=huff",
+          "kind": "homepage",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "books",
+      "name": "Livres & articles",
+      "icon": "▤",
+      "description": "Bibliothèques et moteurs documentaires. Disponibilité et légalité variables selon les sites et les contenus.",
+      "sources": [
+        {
+          "id": "z-lib-sk",
+          "name": "Z-Library (.sk)",
+          "url": "https://z-lib.sk/",
+          "kind": "homepage",
+          "enabled": true
+        },
+        {
+          "id": "z-library-im",
+          "name": "Z-Library (.im)",
+          "url": "https://z-library.im/",
+          "kind": "homepage",
+          "enabled": true
+        },
+        {
+          "id": "z-library-sk",
+          "name": "Z-Library (.sk)",
+          "url": "https://z-library.sk/",
+          "kind": "homepage",
+          "enabled": true
+        },
+        {
+          "id": "z-lib-fm",
+          "name": "Z-Library (.fm)",
+          "url": "https://z-lib.fm/",
+          "kind": "homepage",
+          "enabled": true
+        },
+        {
+          "id": "sci-hub",
+          "name": "Sci-Hub",
+          "url": "https://sci-hub.red/",
+          "kind": "homepage",
+          "enabled": true
+        },
+        {
+          "id": "annas-archive",
+          "name": "Anna’s Archive (.gl)",
+          "url": "https://annas-archive.gl/",
+          "kind": "homepage",
+          "enabled": false,
+          "note": "Source conservée à titre de référence ; service signalé comme indisponible fin 2026. Vérifie son état avant utilisation."
+        }
+      ]
+    }
+  ]
+}
