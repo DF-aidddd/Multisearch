@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="MultiSearch — recherche sur plusieurs moteurs depuis une interface unique.">
+  <title>MultiSearch — Recherche multi-sources</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="MultiSearch, accueil"><span class="brand-mark">M</span><span>MultiSearch</span></a>
+    <nav class="top-actions" aria-label="Navigation">
+      <button class="link-button" id="manageButton" type="button">Gérer les sources</button>
+      <a class="link-button subtle" href="README.md">À propos</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="search-home">
+      <div class="wordmark" aria-hidden="true"><span class="wordmark-blue">M</span><span class="wordmark-red">u</span><span class="wordmark-yellow">l</span><span class="wordmark-blue">t</span><span class="wordmark-green">i</span><span class="wordmark-red">S</span><span class="wordmark-blue">e</span><span class="wordmark-yellow">a</span><span class="wordmark-green">r</span><span class="wordmark-red">c</span><span class="wordmark-blue">h</span></div>
+      <p class="tagline">Une recherche. Plusieurs sources.</p>
+      <form class="search-form" id="searchForm" role="search">
+        <span class="search-symbol" aria-hidden="true">⌕</span>
+        <input id="queryInput" type="search" placeholder="Rechercher sur le Web…" autocomplete="off" aria-label="Termes de recherche">
+        <button class="clear-button" id="clearButton" type="button" aria-label="Effacer la recherche">×</button>
+        <button class="search-button" type="submit">Rechercher</button>
+      </form>
+      <div class="search-actions">
+        <button class="secondary-button" id="openSelectedButton" type="button">Ouvrir les sources sélectionnées</button>
+        <button class="secondary-button" id="openCategoryButton" type="button">Ouvrir la catégorie</button>
+      </div>
+      <p class="helper" id="selectionSummary">Sélectionne les sources à interroger ci-dessous.</p>
+    </section>
+
+    <section class="directory" aria-label="Répertoire des moteurs">
+      <div class="directory-heading">
+        <div><h1>Explorer les sources</h1><p>Choisis les moteurs à ouvrir pour ta recherche.</p></div>
+        <div class="directory-tools"><button class="small-button" id="selectVisibleButton" type="button">Tout sélectionner</button></div>
+      </div>
+      <div class="category-tabs" id="categoryTabs" role="tablist" aria-label="Catégories"></div>
+      <div class="category-meta"><span id="categoryDescription"></span><span id="sourceCount"></span></div>
+      <div class="source-list" id="sourceList" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <footer><span>MultiSearch</span><span>Interface statique · GitHub Pages · Aucune recherche n’est stockée côté serveur.</span></footer>
+
+  <dialog id="managerDialog" class="manager-dialog">
+    <div class="dialog-top"><div><h2>Gestionnaire de sources</h2><p>Ajoute et organise tes moteurs personnalisés.</p></div><button class="close-button" id="closeManager" aria-label="Fermer">×</button></div>
+    <form id="customSourceForm" class="custom-form">
+      <label>Nom de la source<input id="customName" required maxlength="60" placeholder="Ex. OpenAlex"></label>
+      <label>Catégorie<select id="customCategory"></select></label>
+      <label>URL<input id="customUrl" required type="url" placeholder="https://example.org/search?q={query}"></label>
+      <p class="form-help">Place <code>{query}</code> à l’endroit où la recherche doit être insérée. Sans ce marqueur, le site s’ouvrira sur sa page d’accueil.</p>
+      <button class="add-button" type="submit">Ajouter la source</button>
+    </form>
+    <div class="custom-sources-title">Sources personnalisées</div>
+    <div id="customSourceList" class="custom-source-list"></div>
+    <div class="dialog-bottom"><span>Enregistrées dans ce navigateur (localStorage).</span><button class="danger-button" id="resetCustom" type="button">Tout supprimer</button></div>
+  </dialog>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
