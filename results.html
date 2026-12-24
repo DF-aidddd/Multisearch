@@ -51,6 +51,24 @@
         total: data => data.total_count,
         note: data => data.incomplete_results ? 'GitHub signale des résultats incomplets.' : data.total_count > 1000 ? 'GitHub limite cette recherche aux 1 000 premiers résultats.' : ''
       },
+      'open-library': {
+        start: q => 'https://openlibrary.org/search.json?' + new URLSearchParams({q,limit:'100',offset:'0',fields:'key,title,author_name,first_publish_year'}),
+        parse: d => (d.docs || []).filter(x => x.key && x.key.startsWith('/works/')).map(x => ({title:x.title,url:'https://openlibrary.org' + x.key,description:(x.author_name || []).join(', '),extra:x.first_publish_year || ''})),
+        total: d => d.numFound ?? d.num_found ?? null, note: () => '',
+        next: (d,url) => { const u = new URL(url), offset = Number(u.searchParams.get('offset') || 0), count = (d.docs || []).length; if (!count || offset + count >= Number(d.numFound ?? d.num_found ?? 0)) return ''; u.searchParams.set('offset',String(offset + count)); return u.href; }
+      },
+      hal: {
+        start: q => 'https://api.hal.science/search/?' + new URLSearchParams({q,wt:'json',rows:'100',start:'0',fl:'title_s,halId_s,uri_s,authFullName_s,producedDateY_i'}),
+        parse: d => (d.response?.docs || []).map(x => ({title:Array.isArray(x.title_s) ? x.title_s[0] : x.title_s,url:x.uri_s || (x.halId_s ? 'https://hal.science/' + encodeURIComponent(x.halId_s) : ''),description:(x.authFullName_s || []).join(', '),extra:x.producedDateY_i || ''})),
+        total: d => d.response?.numFound ?? null, note: () => '',
+        next: (d,url) => { const r = d.response, u = new URL(url), start = Number(u.searchParams.get('start') || 0), count = (r?.docs || []).length; if (!count || start + count >= Number(r?.numFound || 0)) return ''; u.searchParams.set('start',String(start + count)); return u.href; }
+      },
+      'europe-pmc': {
+        start: q => 'https://www.ebi.ac.uk/europepmc/webservices/rest/search?' + new URLSearchParams({query:q,format:'json',pageSize:'100',cursorMark:'*'}),
+        parse: d => (d.resultList?.result || []).filter(x => x.id && x.source).map(x => ({title:x.title,url:'https://europepmc.org/article/' + encodeURIComponent(x.source) + '/' + encodeURIComponent(x.id),description:x.authorString || '',extra:x.pubYear || ''})),
+        total: d => Number(d.hitCount || 0), note: () => '',
+        next: (d,url) => { const u = new URL(url), cursor = d.nextCursorMark; if (!cursor || !(d.resultList?.result || []).length || cursor === u.searchParams.get('cursorMark')) return ''; u.searchParams.set('cursorMark',cursor); return u.href; }
+      },
       'hugging-face': {
         start: q => 'https://huggingface.co/api/models?search=' + encodeURIComponent(q) + '&limit=50',
         parse: data => (Array.isArray(data) ? data : []).map(x => ({title:x.id || x.modelId, url:'https://huggingface.co/' + (x.id || x.modelId || '').split('/').map(encodeURIComponent).join('/'), description:x.pipeline_tag || '', extra:'Modèle'})),
@@ -81,7 +99,7 @@
         const data = await response.json(); if (signal.aborted) return;
         for (const item of provider.parse(data)) { const u = safeUrl(item.url); if (!u || !item.title || state.seen.has(u.href)) continue; state.seen.add(u.href); state.items.push(item); }
         state.total = provider.total(data); state.note = provider.note(data);
-        state.next = nextLink(response.headers.get('Link'),new URL(url).hostname);
+        state.next = provider.next ? provider.next(data,url) : nextLink(response.headers.get('Link'),new URL(url).hostname);
       } catch (error) { if (signal.aborted) return; state.error = error.message || 'Source indisponible.'; state.next = url; }
       finally { if (!signal.aborted) { state.loading = false; render(); } }
     }
