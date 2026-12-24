@@ -14,7 +14,7 @@
     main{padding:24px clamp(20px,5vw,76px) 70px;max-width:1100px}.chips{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:32px}.chip{border:1px solid var(--line);border-radius:22px;background:transparent;color:var(--text);padding:8px 15px;font-size:13px}.chip:hover,.chip.active{background:#33435b;border-color:#6887b7}.intro{margin:0 0 7px;font-size:21px;font-weight:500;overflow-wrap:anywhere}.sub{color:var(--muted);font-size:14px;line-height:1.5;margin:0 0 26px}.results{display:grid;gap:24px}.result{padding:0 0 19px;border-bottom:1px solid var(--line)}.source{display:flex;gap:12px;align-items:center;color:var(--text);font-size:14px}.icon{width:36px;height:36px;border-radius:50%;background:#3a465d;color:#c4d7ff;display:grid;place-items:center;font-weight:700;flex:none}.host{color:var(--muted);font-size:12px;overflow-wrap:anywhere;margin-top:3px}.title{display:inline-block;color:var(--link);font-size:21px;line-height:1.35;text-decoration:none;margin:11px 0 4px;overflow-wrap:anywhere}.title:hover{text-decoration:underline}.snippet{font-size:15px;color:var(--muted);line-height:1.55;margin:0}.empty{color:var(--muted);padding:16px 0}.notice{font-size:13px;color:var(--muted);margin:18px 0}
     dialog{width:min(480px,calc(100% - 32px));border:1px solid var(--line);border-radius:16px;background:var(--rail);color:var(--text);padding:24px}dialog::backdrop{background:#0008}.dialog-head{display:flex;justify-content:space-between;align-items:center}h2{font-size:20px;margin:0}.close,.remove{background:none;border:0;color:var(--muted)}.close{font-size:25px}.fields{display:grid;gap:12px;margin:18px 0}.fields label{display:grid;gap:5px;font-size:13px}.fields input,.fields select{width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--text)}.primary{background:#8ab4f8;color:#202124;border:0;border-radius:20px;padding:10px 16px;justify-self:start}.custom-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}.remove{color:#f28b82}.status{color:var(--muted);font-size:13px;min-height:18px}
     @media(max-width:620px){.rail{position:static;width:100%;height:48px;flex-direction:row;padding:6px 16px;gap:8px}.logo{width:32px;height:32px;font-size:18px}.settings{margin:0 0 0 auto;font-size:20px}.shell{margin:0}.header{padding:14px 16px 0}main{padding:20px 16px 45px}.tabs{gap:20px;margin-top:12px}.search{min-height:46px;padding-left:14px}.search input{font-size:16px}.chips{margin-bottom:24px}.title{font-size:19px}}
-  .provider-group{margin-bottom:28px}.provider-heading{font-size:17px;font-weight:600;margin:0 0 18px}.provider-group .result{margin-bottom:20px}.more{border:1px solid var(--line);border-radius:24px;padding:10px 18px;background:var(--panel);color:var(--text)}.more:hover{border-color:var(--accent)}
+  .bulk{margin:0 0 24px}.bulk[hidden]{display:none}.provider-group{margin-bottom:28px}.provider-heading{font-size:17px;font-weight:600;margin:0 0 18px}.provider-group .result{margin-bottom:20px}.more{border:1px solid var(--line);border-radius:24px;padding:10px 18px;background:var(--panel);color:var(--text)}.more:hover{border-color:var(--accent)}
   </style>
 </head>
 <body>
@@ -27,6 +27,7 @@
     <main>
       <h1 class="intro" id="heading">Explorer les sources</h1>
       <p class="sub" id="summary" aria-live="polite">Chargement des sources…</p>
+      <div id="bulk" class="bulk" hidden><button class="more" id="bulkButton" type="button">Tout afficher</button></div>
       <section class="results" id="results" aria-label="Sources de recherche"></section>
       <p class="status" id="status" role="status"></p>
     </main>
@@ -41,9 +42,11 @@
     const $ = id => document.getElementById(id);
     let categories = [], custom = loadCustomSources(), active = 'all', query = '', controller = new AbortController();
     const pages = new Map();
+    let bulkRunning = false, bulkRun = 0;
+    function stopBulk() { bulkRun++; bulkRunning = false; }
     const providers = {
       github: {
-        start: q => 'https://api.github.com/search/repositories?q=' + encodeURIComponent(q) + '&per_page=50',
+        start: q => 'https://api.github.com/search/repositories?q=' + encodeURIComponent(q) + '&per_page=100',
         parse: data => (data.items || []).map(x => ({title:x.full_name, url:x.html_url, description:x.description || '', extra:typeof x.stargazers_count === 'number' ? x.stargazers_count + ' étoiles' : ''})),
         total: data => data.total_count,
         note: data => data.incomplete_results ? 'GitHub signale des résultats incomplets.' : data.total_count > 1000 ? 'GitHub limite cette recherche aux 1 000 premiers résultats.' : ''
@@ -58,8 +61,8 @@
     function element(tag, cls, text) { const el = document.createElement(tag); if (cls) el.className = cls; if (text !== undefined) el.textContent = text; return el; }
     function readUrl() { const p = new URLSearchParams(location.search); query = (p.get('q') || '').trim(); active = p.get('category') || 'all'; $('query').value = query; }
     function writeUrl() { const url = new URL(location.href); if (query) url.searchParams.set('q', query); else url.searchParams.delete('q'); if (active !== 'all') url.searchParams.set('category', active); else url.searchParams.delete('category'); history.pushState({}, '', url); }
-    function resetQuery(value) { if (value !== query) { controller.abort(); controller = new AbortController(); pages.clear(); query = value; } }
-    function choose(id) { resetQuery($('query').value.trim()); active = id; writeUrl(); refresh(); }
+    function resetQuery(value) { if (value !== query) { stopBulk(); controller.abort(); controller = new AbortController(); pages.clear(); query = value; } }
+    function choose(id) { stopBulk(); resetQuery($('query').value.trim()); active = id; writeUrl(); refresh(); }
     function filters() {
       const container = $('tabs'); container.replaceChildren();
       for (const item of [{id:'all',name:'Tous'}, ...categories]) { const b = element('button','tab',item.name); b.type = 'button'; b.setAttribute('aria-pressed',String(active === item.id)); b.setAttribute('aria-selected',String(active === item.id)); b.addEventListener('click',() => choose(item.id)); container.append(b); }
@@ -107,15 +110,36 @@
         if (state.loading) group.append(element('p','status','Chargement…'));
         if (state.error || state.note) group.append(element('p','status',state.error || state.note));
         if (!state.loading && !state.items.length && !state.error) group.append(element('p','status','Aucun résultat.'));
-        if (state.next && !state.loading) { const more = element('button','more',state.error ? 'Réessayer' : 'Charger la suite'); more.type = 'button'; more.onclick = () => loadPage(s.id,state.next); group.append(more); }
+        if (state.next && !state.loading && !bulkRunning) { const more = element('button','more',state.error ? 'Réessayer' : 'Charger la suite'); more.type = 'button'; more.onclick = () => loadPage(s.id,state.next); group.append(more); }
         list.append(group);
       }
+      const available = selected.filter(s => query && providers[s.id]);
+      const bulk = $('bulk'), bulkButton = $('bulkButton');
+      const waiting = available.some(s => pages.get(s.id)?.loading);
+      const hasNext = available.some(s => pages.get(s.id)?.next && !pages.get(s.id)?.error);
+      bulk.hidden = !available.length || (!hasNext && !bulkRunning);
+      bulkButton.textContent = bulkRunning ? 'Arrêter le chargement' : 'Tout afficher';
+      bulkButton.disabled = !bulkRunning && waiting;
       const links = selected.filter(s => !query || !providers[s.id]);
       if (links.length) { const group = element('section','provider-group'); group.append(element('h2','provider-heading',query ? 'Recherches sur les sites' : 'Sources')); for (const s of links) { const c = external(s); if (c) group.append(c); } list.append(group); }
       if (!selected.length) list.append(element('p','empty','Aucune source dans cette catégorie.'));
     }
+    async function loadAll() {
+      if (bulkRunning) { stopBulk(); render(); return; }
+      bulkRunning = true; const run = ++bulkRun; render();
+      try {
+        for (const s of sources().filter(s => query && providers[s.id])) {
+          const state = pages.get(s.id);
+          while (run === bulkRun && state && state.next && !state.error && !state.loading) {
+            await loadPage(s.id,state.next);
+          }
+          if (run !== bulkRun) return;
+        }
+      } finally { if (run === bulkRun) { bulkRunning = false; render(); } }
+    }
     function refresh() { render(); if (!query) return; for (const s of sources()) { if (providers[s.id] && !pages.has(s.id)) loadPage(s.id,providers[s.id].start(query)); } }
     function renderCustom() { const list = $('customList'); list.replaceChildren(); for (const s of custom) { const row = element('div','custom-row'), b = element('button','remove','Supprimer'); b.type = 'button'; b.onclick = () => { custom = custom.filter(x => x.id !== s.id); saveCustomSources(custom); renderCustom(); refresh(); }; row.append(element('span','',s.name),b); list.append(row); } }
+    $('bulkButton').onclick = loadAll;
     $('search').addEventListener('submit',e => { e.preventDefault(); resetQuery($('query').value.trim()); writeUrl(); refresh(); });
     $('query').addEventListener('search',() => { if (!$('query').value) { resetQuery(''); writeUrl(); refresh(); } });
     window.addEventListener('popstate',() => { const old = query; readUrl(); const value = query; query = old; resetQuery(value); refresh(); });
